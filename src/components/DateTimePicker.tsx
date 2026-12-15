@@ -10,6 +10,8 @@ interface DateTimePickerProps {
   onChange: (next: string) => void
   id?: string
   placeholder?: string
+  /** Yalnızca gün seçilir (saat alanı gizlenir, saat 12:00 sabit tutulur). */
+  dateOnly?: boolean
 }
 
 const MONTHS_TR = [
@@ -72,10 +74,13 @@ function compose(
   return `${year}-${pad2(month + 1)}-${pad2(day)}T${pad2(hour)}:${pad2(minute)}`
 }
 
-function formatTr(value: string): string {
+function formatTr(value: string, dateOnly = false): string {
   const parsed = parseValue(value)
   if (!parsed) return ''
-  return `${pad2(parsed.day)} ${MONTHS_TR[parsed.month]} ${parsed.year} · ${pad2(parsed.hour)}:${pad2(parsed.minute)}`
+  const date = `${pad2(parsed.day)} ${MONTHS_TR[parsed.month]} ${parsed.year}`
+  return dateOnly
+    ? date
+    : `${date} · ${pad2(parsed.hour)}:${pad2(parsed.minute)}`
 }
 
 function daysInMonth(year: number, month: number): number {
@@ -93,6 +98,7 @@ export function DateTimePicker({
   onChange,
   id,
   placeholder = 'Tarih seç',
+  dateOnly = false,
 }: DateTimePickerProps) {
   const parsed = useMemo(() => parseValue(value), [value])
   const today = new Date()
@@ -131,11 +137,11 @@ export function DateTimePicker({
     }
   }, [open])
 
-  const display = parsed ? formatTr(value) : ''
+  const display = parsed ? formatTr(value, dateOnly) : ''
 
   const selectDay = (day: number) => {
-    const hour = parsed?.hour ?? 12
-    const minute = parsed?.minute ?? 0
+    const hour = dateOnly ? 12 : (parsed?.hour ?? 12)
+    const minute = dateOnly ? 0 : (parsed?.minute ?? 0)
     onChange(compose(viewYear, viewMonth, day, hour, minute))
   }
 
@@ -172,8 +178,8 @@ export function DateTimePicker({
         now.getFullYear(),
         now.getMonth(),
         now.getDate(),
-        now.getHours(),
-        now.getMinutes(),
+        dateOnly ? 12 : now.getHours(),
+        dateOnly ? 0 : now.getMinutes(),
       ),
     )
   }
@@ -306,6 +312,7 @@ export function DateTimePicker({
           </div>
 
           {/* Time picker */}
+          {!dateOnly && (
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
             <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
               <Clock className="h-4 w-4" />
@@ -339,6 +346,7 @@ export function DateTimePicker({
               />
             </div>
           </div>
+          )}
 
           {/* Actions */}
           <div className="mt-3 flex items-center justify-between gap-2">

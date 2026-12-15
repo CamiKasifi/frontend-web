@@ -444,6 +444,7 @@ export default function CompetitionsPage() {
             <DateTimePicker
               value={createEndsAt}
               onChange={setCreateEndsAt}
+              dateOnly
             />
           </div>
         </form>
@@ -505,7 +506,7 @@ export default function CompetitionsPage() {
           <ErrorBanner message={endsAtError} />
           <div className="space-y-1.5">
             <Label>Yeni bitiş tarihi</Label>
-            <DateTimePicker value={newEndsAt} onChange={setNewEndsAt} />
+            <DateTimePicker value={newEndsAt} onChange={setNewEndsAt} dateOnly />
           </div>
         </div>
       </Modal>
